@@ -47,7 +47,6 @@ Each main-chat call resends its serialized history and tool schemas, increasing 
 
 Main-chat calls start independent ACP sessions, so this plugin retains no ACP session cache across calls. Native delegated sessions use the Codex runtime cache behavior; the plugin neither imports the parent cache nor guarantees cache reuse.
 
-<a id="known-limitations-and-deferred-work"></a>
 ## Known Limitations and Deferred Work
 
 - This adapter accepts text tasks. Image bytes and binary attachments are not sent through the textual bridge.

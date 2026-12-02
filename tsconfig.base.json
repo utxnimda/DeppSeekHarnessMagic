@@ -526,6 +526,7 @@
       "@deepseek-ai/dsh-lazy-require": ["./packages/util/lazy-require/src"],
       "@deepseek-ai/dsh-linear": ["./packages/connector/linear/src"],
       "@deepseek-ai/dsh-llm": ["./packages/llm/llm/src"],
+      "@deepseek-ai/dsh-llm-codex-acp": ["./packages/llm/llm-codex-acp/src"],
       "@deepseek-ai/dsh-llm-cursor-cli": ["./packages/llm/llm-cursor-cli/src"],
       "@deepseek-ai/dsh-llm-deepseek": ["./packages/llm/llm-deepseek/src"],
       "@deepseek-ai/dsh-llm-deepseek-account": ["./packages/llm/llm-deepseek-account/src"],

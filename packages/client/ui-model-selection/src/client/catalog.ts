@@ -11,7 +11,7 @@ export interface ModelCatalogState {
   error: string | null
 }
 
-/** Loads at most one model catalog for the current Host generation. */
+/** Caches the Host catalog and shares each in-flight load across selectors. */
 export class ModelCatalogDirectory {
   /** Current shared catalog value and load lifecycle. */
   readonly store: SnapshotStore<ModelCatalogState> = createSnapshotStore({
@@ -41,13 +41,14 @@ export class ModelCatalogDirectory {
   constructor(private readonly ctx: ClientContext) {}
 
   /**
-   * Return the current generation's catalog, sharing its one in-flight load.
+   * Return the shared catalog, optionally querying the Host again.
+   * @param options - refresh bypasses a ready value while sharing any in-flight request.
    * @returns the loaded global catalog.
    */
-  load(): Promise<ModelCatalog> {
-    const state = this.store.getSnapshot()
-    if (state.status === 'ready' && state.value !== null) return Promise.resolve(state.value)
+  load(options: { refresh?: boolean } = {}): Promise<ModelCatalog> {
     if (this.inflight !== undefined) return this.inflight
+    const state = this.store.getSnapshot()
+    if (!options.refresh && state.status === 'ready' && state.value !== null) return Promise.resolve(state.value)
     const generation = this.generation
     this.store.update((draft) => {
       draft.status = 'loading'

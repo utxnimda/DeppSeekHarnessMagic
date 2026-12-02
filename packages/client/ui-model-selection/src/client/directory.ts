@@ -72,12 +72,13 @@ export class ModelDirectory {
   }
 
   /**
-   * Ensure the Host generation's shared available catalog is loaded.
-   * @returns the fresh directory value.
+   * Load the shared available catalog, optionally querying the Host again.
+   * @param options - refresh bypasses a ready catalog while sharing any in-flight request.
+   * @returns the current directory value.
    */
-  async load(): Promise<ModelDirectoryState> {
+  async load(options: { refresh?: boolean } = {}): Promise<ModelDirectoryState> {
     this.assertAvailable()
-    await this.catalog.load()
+    await this.catalog.load(options)
     this.syncInputs()
     return this.store.getSnapshot()
   }

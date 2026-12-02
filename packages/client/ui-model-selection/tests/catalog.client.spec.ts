@@ -16,6 +16,104 @@ function directory(models: () => Promise<unknown>): ModelCatalogDirectory {
 }
 
 describe('ModelCatalogDirectory', () => {
+  it('refreshes a ready catalog while sharing the request and retaining available models', async () => {
+    const refreshed = Promise.withResolvers<unknown>()
+    const models = vi.fn()
+      .mockResolvedValueOnce({ ok: true, value: catalog('old') })
+      .mockReturnValueOnce(refreshed.promise)
+    const subject = directory(models)
+    await subject.load()
+    await expect(subject.load()).resolves.toEqual(catalog('old'))
+    expect(models).toHaveBeenCalledTimes(1)
+
+    const request = subject.load({ refresh: true })
+    expect(subject.load()).toBe(request)
+    expect(subject.load({ refresh: true })).toBe(request)
+    expect(subject.store.getSnapshot()).toMatchObject({ value: catalog('old'), status: 'loading', error: null })
+    refreshed.resolve({ ok: true, value: catalog('new') })
+    await expect(request).resolves.toEqual(catalog('new'))
+    expect(subject.store.getSnapshot()).toMatchObject({ value: catalog('new'), status: 'ready', error: null })
+    expect(models).toHaveBeenCalledTimes(2)
+  })
+
+  it('queries the Host again when retrying a partially failed catalog', async () => {
+    const partial: ModelCatalog = {
+      ...catalog('available'),
+      failures: [{ id: 'offline', name: 'Offline provider', message: 'try again' }],
+    }
+    const models = vi.fn()
+      .mockResolvedValueOnce({ ok: true, value: partial })
+      .mockResolvedValueOnce({ ok: true, value: catalog('recovered') })
+    const subject = directory(models)
+    await subject.load()
+    await expect(subject.load()).resolves.toEqual(partial)
+    expect(models).toHaveBeenCalledTimes(1)
+
+    await expect(subject.load({ refresh: true })).resolves.toEqual(catalog('recovered'))
+    expect(subject.store.getSnapshot()).toMatchObject({ value: catalog('recovered'), status: 'ready', error: null })
+    expect(models).toHaveBeenCalledTimes(2)
+  })
+
+  it('retains available models after a failed manual refresh and permits another refresh', async () => {
+    const models = vi.fn()
+      .mockResolvedValueOnce({ ok: true, value: catalog('old') })
+      .mockRejectedValueOnce(new Error('refresh offline'))
+      .mockResolvedValueOnce({ ok: true, value: catalog('recovered') })
+    const subject = directory(models)
+    await subject.load()
+
+    await expect(subject.load({ refresh: true })).rejects.toThrow('refresh offline')
+    expect(subject.store.getSnapshot()).toMatchObject({ value: catalog('old'), status: 'error', error: 'refresh offline' })
+    await expect(subject.load({ refresh: true })).resolves.toEqual(catalog('recovered'))
+    expect(subject.store.getSnapshot()).toMatchObject({ value: catalog('recovered'), status: 'ready', error: null })
+    expect(models).toHaveBeenCalledTimes(3)
+  })
+
+  it.each([
+    ['success', 'stale-first'],
+    ['failure', 'stale-first'],
+    ['success', 'fresh-first'],
+    ['failure', 'fresh-first'],
+  ] as const)('isolates an invalidated manual refresh: %s, %s', async (outcome, order) => {
+    const staleResponse = Promise.withResolvers<unknown>()
+    const freshResponse = Promise.withResolvers<unknown>()
+    const models = vi.fn()
+      .mockResolvedValueOnce({ ok: true, value: catalog('old') })
+      .mockReturnValueOnce(staleResponse.promise)
+      .mockReturnValueOnce(freshResponse.promise)
+    const subject = directory(models)
+    await subject.load()
+    const stale = subject.load({ refresh: true })
+    const staleResult = outcome === 'success'
+      ? expect(stale).resolves.toEqual(catalog('stale'))
+      : expect(stale).rejects.toThrow('stale failure')
+
+    subject.refresh()
+    const fresh = subject.load()
+    expect(subject.load({ refresh: true })).toBe(fresh)
+    const settleStale = async (): Promise<void> => {
+      if (outcome === 'success') staleResponse.resolve({ ok: true, value: catalog('stale') })
+      else staleResponse.reject(new Error('stale failure'))
+      await staleResult
+    }
+    const settleFresh = async (): Promise<void> => {
+      freshResponse.resolve({ ok: true, value: catalog('fresh') })
+      await expect(fresh).resolves.toEqual(catalog('fresh'))
+    }
+    if (order === 'stale-first') {
+      await settleStale()
+      expect(subject.store.getSnapshot()).toMatchObject({ value: catalog('old'), status: 'loading', error: null })
+      expect(subject.load({ refresh: true })).toBe(fresh)
+      await settleFresh()
+    } else {
+      await settleFresh()
+      await settleStale()
+    }
+    expect(subject.store.getSnapshot()).toMatchObject({ value: catalog('fresh'), status: 'ready', error: null })
+    await expect(subject.load()).resolves.toEqual(catalog('fresh'))
+    expect(models).toHaveBeenCalledTimes(3)
+  })
+
   it('shares one failing request, exposes the RPC error, and permits a retry', async () => {
     const models = vi.fn()
       .mockResolvedValueOnce({

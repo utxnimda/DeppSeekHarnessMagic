@@ -540,6 +540,7 @@
     { "path": "./packages/llm/llm-deepseek-api-key" },
     { "path": "./packages/llm/llm-deepseek-account" },
     { "path": "./packages/llm/llm-pi-ai" },
+    { "path": "./packages/llm/llm-codex-acp" },
     { "path": "./packages/llm/llm-cursor-cli" },
     { "path": "./packages/llm/llm-workbuddy-acp" },
     { "path": "./packages/shell/bash-local" },

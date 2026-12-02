@@ -69,6 +69,7 @@
     "@deepseek-ai/dsh-hmr": "workspace:*",
     "@deepseek-ai/dsh-jobs-local": "workspace:*",
     "@deepseek-ai/dsh-llm": "workspace:*",
+    "@deepseek-ai/dsh-llm-codex-acp": "workspace:*",
     "@deepseek-ai/dsh-llm-cursor-cli": "workspace:*",
     "@deepseek-ai/dsh-llm-workbuddy-acp": "workspace:*",
     "@deepseek-ai/dsh-llm-deepseek-account": "workspace:*",

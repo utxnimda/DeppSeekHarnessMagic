@@ -373,7 +373,14 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await expect.poll(() => current.evaluate(node => node === node.ownerDocument.activeElement)).toBe(true)
       const rows = page.getByRole('menuitemradio')
       const currentId = await current.getAttribute('id')
-      for (let index = 0; index < 4; index++) await page.keyboard.press('ArrowDown')
+      const reload = page.getByRole('button', { name: '重新加载', exact: true })
+      let visitedReload = false
+      const focusTargets = await rows.count() + 1
+      for (let index = 0; index < focusTargets; index++) {
+        await page.keyboard.press('ArrowDown')
+        if (await reload.evaluate(node => node === node.ownerDocument.activeElement)) visitedReload = true
+      }
+      expect(visitedReload).toBe(true)
       expect(await page.evaluate(() => document.activeElement?.id)).toBe(currentId)
       await page.keyboard.press('Enter')
       await expect.poll(() => trigger.evaluate(node => node === node.ownerDocument.activeElement)).toBe(true)

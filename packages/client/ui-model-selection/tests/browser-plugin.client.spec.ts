@@ -12,6 +12,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { describe, expect, it, vi } from 'vitest'
 import { createScope } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { ModelCatalog } from '@deepseek-ai/dsh-api-remotes/client'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { RemoteError, TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
@@ -78,6 +79,7 @@ async function bench(locale: 'zh' | 'en' = 'zh') {
   let routable = true
   let catalogFailure = false
   let groups = GROUPS
+  let failures: ModelCatalog['failures'] = []
   let selectionFailure: RemoteError<'session/writer-held'> | undefined
   const sessionRemote = {
     modelCatalog: () => {
@@ -89,7 +91,7 @@ async function bench(locale: 'zh' | 'en' = 'zh') {
           default: defaultSelection,
           routableProviders: routable ? ['deepseek-official'] : [],
           groups: routable ? groups : [],
-          failures: [],
+          failures,
         },
       })
     },
@@ -198,6 +200,7 @@ async function bench(locale: 'zh' | 'en' = 'zh') {
     setProjected: (id: SessionId, value: ModelSelectionProjection) => { projections.get(id)?.set(value) },
     address: (id: SessionId) => { addressed.add(id) },
     setGroups: (next: typeof GROUPS) => { groups = next },
+    setFailures: (next: ModelCatalog['failures']) => { failures = next },
     setCatalogFailure: (next: boolean) => { catalogFailure = next },
     setRoutable: (next: boolean) => { routable = next },
     blockOf: (key: string) => blocks.get(sid(key)),
@@ -456,7 +459,7 @@ describe('ui-model-selection dual entry', () => {
       })
       expect(b.blockOf('s1')).toBeUndefined()
       b.setCatalogFailure(false)
-      await b.ctx.modelDirectories.directoryFor(sid('s1')).load()
+      await b.ctx.modelDirectories.directoryFor(sid('s1')).load({ refresh: true })
       expect(face.directory.getSnapshot().routable).toBe(true)
       expect(b.blockOf('s1')).toBeUndefined()
     } finally {

@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-codex-acp/README.md
+/:
+  en: 6d0c2c0f60aaba3e
+  zh: e6a178227a39a5a4
+/deepseek-ai-dsh-llm-codex-acp:
+  en: cb13e560d5a03721
+  zh: c7ce7df93cd65fb3
+/deepseek-ai-dsh-llm-codex-acp/summary:
+  en: eea95cc957f94e2e
+  zh: a0c92191f466278e
+/deepseek-ai-dsh-llm-codex-acp/table-of-contents:
+  en: 2e89ddb1e73218cb
+  zh: 5b9aa0e046408356
+/deepseek-ai-dsh-llm-codex-acp/use-this-package:
+  en: 77b26630bb361fe8
+  zh: b0d3d08d3fea196f
+/deepseek-ai-dsh-llm-codex-acp/dev-note:
+  en: ed1582c273f0580b
+  zh: e6fd4e6703187ebd
+/deepseek-ai-dsh-llm-codex-acp/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-llm-codex-acp/model-experience/codex-acp:
+  en: 4b7eae8e4920791f
+  zh: 4b7eae8e4920791f
+/deepseek-ai-dsh-llm-codex-acp/model-experience/codex-acp/what-the-model-sees:
+  en: 97044da28d9496d7
+  zh: fceb4806fba4cf1a
+/deepseek-ai-dsh-llm-codex-acp/model-experience/codex-acp/token-effect:
+  en: 298cd77282418294
+  zh: 8f96d12b95bdc67c
+/deepseek-ai-dsh-llm-codex-acp/model-experience/codex-acp/kv-cache-effect:
+  en: 7a0e243f3b1f1f82
+  zh: 6d7a5a84c9296c55
+/deepseek-ai-dsh-llm-codex-acp/known-limitations-and-deferred-work:
+  en: 557b6a65ad84aaf9
+  zh: 9a15c9deb00a5d1d

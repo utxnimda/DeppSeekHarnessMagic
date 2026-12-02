@@ -73,7 +73,7 @@ interface EffortChoice {
  * @returns the trigger and, while open, the two-level menu.
  */
 export function ModelSelect(
-  { locked, available, directory, load, select, resolveText, t, renderSlot }:
+  { locked, available, directory, load, refresh, select, resolveText, t, renderSlot }:
   ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked'> & PropsLocale<'model'>
     & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
 ) {
@@ -96,6 +96,7 @@ export function ModelSelect(
   const rootRef = useRef<HTMLDivElement | null>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const searchRef = useRef<HTMLInputElement | null>(null)
+  const refreshRef = useRef<HTMLButtonElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
   const groupsRef = useRef<HTMLDivElement | null>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -164,10 +165,17 @@ export function ModelSelect(
     ], [reasoning, t])
   const { pending } = state
   const busy = pending !== null
+  const refreshDisabled = busy || state.status === 'loading'
 
   const reload = (): void => {
     lastActionRef.current = 'load'
     load()
+  }
+
+  const reloadCatalog = (): void => {
+    if (refreshDisabled) return
+    lastActionRef.current = 'load'
+    refresh()
   }
 
   useEffect(() => {
@@ -201,7 +209,9 @@ export function ModelSelect(
   useEffect(() => {
     const changedSearchMode = previousShowSearch.current !== showSearch
     previousShowSearch.current = showSearch
-    const intent = paneFocus.current ?? (changedSearchMode && pane.kind === 'model' ? 'drill' : null)
+    // A catalog refresh can cross the search threshold while its action keeps focus.
+    const restoreModelFocus = changedSearchMode && pane.kind === 'model' && document.activeElement !== refreshRef.current
+    const intent = paneFocus.current ?? (restoreModelFocus ? 'drill' : null)
     paneFocus.current = null
     if (!open || intent === null) return
     if (intent === 'drill') {
@@ -296,7 +306,7 @@ export function ModelSelect(
 
   const moveFocus = (offset: number): void => {
     const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>(
-      'button[role="menuitem"]:not([disabled]), button[role="menuitemradio"]:not([disabled]), button[role="switch"]:not([disabled])',
+      'button[role="menuitem"]:not([disabled]), button[role="menuitemradio"]:not([disabled]), button[role="switch"]:not([disabled]), button[data-model-refresh]',
     ) ?? [])
     if (items.length === 0) return
     const active = items.findIndex(item => item === document.activeElement)
@@ -324,8 +334,29 @@ export function ModelSelect(
       close(true)
       return
     }
+    // Keep Enter/Tab model acceptance; Shift+Tab exposes the catalog action.
+    if (pane.kind === 'model' && event.key === 'Tab') {
+      if (event.shiftKey && event.target === searchRef.current) {
+        event.preventDefault()
+        refreshRef.current?.focus()
+        return
+      }
+      if (!event.shiftKey && event.target === refreshRef.current) {
+        event.preventDefault()
+        const checked = menuRef.current?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]:not([disabled])')
+        const target = showSearch
+          ? searchRef.current
+          : checked ?? itemRefs.current.find(item => item !== null && !item.disabled) ?? triggerRef.current
+        target?.focus()
+        return
+      }
+    }
     if (pane.kind === 'model' && showSearch && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault()
+      if (event.target === refreshRef.current) {
+        searchRef.current?.focus()
+        return
+      }
       if (!busy && visibleModels.length > 0) {
         const direction = event.key === 'ArrowDown' ? 1 : -1
         setHighlightedIndex((activeModelIndex + direction + visibleModels.length) % visibleModels.length)
@@ -372,7 +403,7 @@ export function ModelSelect(
         return
       }
       const checked = menuRef.current?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]:not([disabled])')
-      ;(checked ?? rows.find(item => !item.disabled))?.focus()
+      ;(checked ?? rows.find(item => !item.disabled) ?? refreshRef.current)?.focus()
       return
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -566,6 +597,18 @@ export function ModelSelect(
 
           {pane.kind === 'model' && (
             <>
+              <div className={css.catalogActions}>
+                <button
+                  ref={refreshRef}
+                  type="button"
+                  data-model-refresh=""
+                  className={css.retry}
+                  aria-disabled={refreshDisabled}
+                  onClick={reloadCatalog}
+                >
+                  {t('action.reload')}
+                </button>
+              </div>
               {showSearch && <div className={css.searchRow}>
                 <Input
                   ref={searchRef}
@@ -601,13 +644,13 @@ export function ModelSelect(
               {state.error !== null && lastActionRef.current === 'load' && (
                 <div className={css.error}>
                   <span>{t('error.action', { message: state.error })}</span>
-                  <button type="button" className={css.retry} onClick={reload}>{t('retry')}</button>
+                  <button type="button" className={css.retry} aria-disabled={refreshDisabled} onClick={reloadCatalog}>{t('retry')}</button>
                 </div>
               )}
               {state.failures.map(failure => (
                 <div className={css.warning} key={failure.id}>
                   <span>{t('warning.groupLoad', { name: failure.id === 'deepseek-account' ? t('provider.account') : failure.name, message: failure.message })}</span>
-                  <button type="button" className={css.retry} onClick={reload}>{t('retry')}</button>
+                  <button type="button" className={css.retry} aria-disabled={refreshDisabled} onClick={reloadCatalog}>{t('retry')}</button>
                 </div>
               ))}
               <div
@@ -672,7 +715,7 @@ export function ModelSelect(
               {state.error !== null && lastActionRef.current === 'load' && (
                 <div className={css.error}>
                   <span>{t('error.action', { message: state.error })}</span>
-                  <button type="button" className={css.retry} onClick={reload}>{t('action.reload')}</button>
+                  <button type="button" className={css.retry} aria-disabled={refreshDisabled} onClick={reloadCatalog}>{t('action.reload')}</button>
                 </div>
               )}
               <div className={clsx(css.groups, 'scrollable')}>

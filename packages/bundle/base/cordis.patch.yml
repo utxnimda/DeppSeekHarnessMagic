@@ -139,6 +139,32 @@
     - id: llm-pi-ai
       name: '@deepseek-ai/dsh-llm-pi-ai'
 
+    - id: llm-codex-acp
+      name: '@deepseek-ai/dsh-llm-codex-acp'
+      config:
+        provider: codex-acp
+        displayName: Codex (ACP)
+        authMode: chatgpt
+        enableToolShim: true
+        enableAcpSubagent: true
+        acpProviderName: codex-acp
+        acpModel: gpt-5.6-sol
+        acpPermission: reject
+
+    - id: llm-codex-api-acp
+      name: '@deepseek-ai/dsh-llm-codex-acp'
+      config:
+        provider: codex-api-acp
+        displayName: Codex API (ACP)
+        authMode: api-key
+        apiKeyEnv: CODEX_API_KEY
+        codexHome: !!js dshHomePath('codex-api-acp')
+        enableToolShim: true
+        enableAcpSubagent: true
+        acpProviderName: codex-api-acp
+        acpModel: gpt-5.6-sol
+        acpPermission: reject
+
     - id: llm-cursor-cli
       name: '@deepseek-ai/dsh-llm-cursor-cli'
       config:

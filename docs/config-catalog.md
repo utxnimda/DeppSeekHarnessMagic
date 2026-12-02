@@ -2255,6 +2255,90 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-linear -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-codex-acp -->
+<a id="deepseek-aidsh-llm-codex-acp"></a>
+
+## `@deepseek-ai/dsh-llm-codex-acp`
+
+- `inject`: `llm` · `subprocess`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/llm/llm-codex-acp/src/index.ts:20`](../packages/llm/llm-codex-acp/src/index.ts)
+
+```ts config-catalog
+/** One instance owns one Codex authentication route. Secrets are credential references. */
+export interface Config {
+  /** Unique main-chat provider identifier for this plugin instance. */
+  provider: string
+  /** Provider label shown in model settings and selection. */
+  displayName: string
+  /** Use existing ChatGPT login or an independent OpenAI API credential. */
+  authMode: 'chatgpt' | 'api-key'
+  /** Credential reference resolved for each API operation; empty for account login. */
+  apiKeyEnv: Volatile<string>
+  /** Absolute Codex home; API mode requires a directory separate from account login. */
+  codexHome: string
+  /** Absolute ACP JavaScript or executable path; empty uses the pinned package. */
+  cliPath: string
+  /** Absolute Node executable for ACP scripts; empty uses the current runtime. */
+  nodePath: string
+  /** Working directory for main-chat requests; empty uses the host working directory. */
+  workspaceDir: string
+  /** Expose registered DSH tools through the textual conversation bridge. */
+  enableToolShim: boolean
+  /** Register this instance as a native ACP subagent provider. */
+  enableAcpSubagent: boolean
+  /** Unique identifier of the optional native subagent provider. */
+  acpProviderName: string
+  /** Native delegated model identifier; empty uses the ACP default. */
+  acpModel: string
+  /** Allow or reject native ACP permission requests. */
+  acpPermission: 'allow' | 'reject'
+  /** Native sandbox preset for delegated requests; main-chat requests remain read-only. */
+  acpMode: 'read-only' | 'workspace-write'
+  /** Fallback input context capacity when ACP omits model metadata. */
+  contextWindow: number
+  /** Fallback output token capacity when ACP omits model metadata. */
+  maxTokens: number
+  /** Maximum wait in milliseconds for ACP protocol requests. */
+  requestTimeoutMs: number
+  /** Maximum wait in milliseconds for a prompted ACP turn. */
+  turnTimeoutMs: number
+  /** Grace period in milliseconds before forcibly terminating an owned ACP child. */
+  disposeGraceMs: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-codex-acp -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-cursor-cli -->
+<a id="deepseek-aidsh-llm-cursor-cli"></a>
+
+## `@deepseek-ai/dsh-llm-cursor-cli`
+
+- `inject`: `llm`
+- `source`: [`packages/llm/llm-cursor-cli/src/index.ts:48`](../packages/llm/llm-cursor-cli/src/index.ts)
+
+```ts config-catalog
+export interface Config {
+  /** Provider route key registered on `ctx.llm` (default `cursor-cli`). */
+  provider: string
+  /** Display name in the model selector UI (default `Cursor CLI (ACP)`). */
+  displayName: string
+  /** Optional explicit executable path (empty = auto-discover native Cursor CLI). */
+  command: string
+  /** ACP session mode for the main LLM adapter (`ask` keeps edits/shell under DSH tools). */
+  acpMode: 'ask' | 'plan' | 'agent'
+  /** Enable delimited `<dsh_tool_call>` shim when DSH passes tools in `ask` mode (default `true`). */
+  enableToolShim: boolean
+  /** Mount the `cursor-acp` out-of-process ACP subagent provider when `subagents` is present. */
+  enableAcpSubagent: boolean
+  /** Registered subagent provider name for `agent acp` (default `cursor-acp`). */
+  acpProviderName: string
+  /** Permission policy for unattended `agent acp` subagent runs (`allow` | `reject`). */
+  acpPermission: 'allow' | 'reject'
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-cursor-cli -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-deepseek-account -->
 <a id="deepseek-aidsh-llm-deepseek-account"></a>
 
@@ -2679,6 +2763,42 @@ export interface ReplayModelConfig {
 export type Config = Readonly<Record<string, never>>
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-retry -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-workbuddy-acp -->
+<a id="deepseek-aidsh-llm-workbuddy-acp"></a>
+
+## `@deepseek-ai/dsh-llm-workbuddy-acp`
+
+- `inject`: `llm`
+- `source`: [`packages/llm/llm-workbuddy-acp/src/index.ts:37`](../packages/llm/llm-workbuddy-acp/src/index.ts)
+
+```ts config-catalog
+export interface Config {
+  /** Provider route key registered on `ctx.llm` (default `workbuddy-acp`). */
+  provider: string
+  /** Display name in the model selector UI (default `WorkBuddy (ACP)`). */
+  displayName: string
+  /** Optional explicit WorkBuddy CLI script path (empty = auto-discover bundled CLI). */
+  cliPath: string
+  /** Optional explicit Node executable path (empty = auto-discover WorkBuddy Node or host Node). */
+  nodePath: string
+  /** Isolated CLI config dir holding auth state (default `~/.codebuddy`, never modifies `~/.workbuddy`). */
+  configDir: string
+  /** Optional `CODEBUDDY_INTERNET_ENVIRONMENT` value (e.g. `iOA`). */
+  internetEnvironment: string
+  /** Optional ACP authenticate method triggered on auth error (`""` | `"iOA"` | `"internal"` | `"external"` | `"selfhosted"`). */
+  autoAuthMethod: '' | 'iOA' | 'internal' | 'external' | 'selfhosted'
+  /** Enable delimited `<dsh_tool_call>` shim when DSH passes tools (default `true`). */
+  enableToolShim: boolean
+  /** Mount the `workbuddy-acp` out-of-process ACP subagent provider when `subagents` is present. */
+  enableAcpSubagent: boolean
+  /** Registered subagent provider name (default `workbuddy-acp`). */
+  acpProviderName: string
+  /** Permission policy for unattended `subagent_workbuddy` runs (`allow` | `reject`). */
+  acpPermission: 'allow' | 'reject'
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-workbuddy-acp -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-lsp-stdio -->
 <a id="deepseek-aidsh-lsp-stdio"></a>
